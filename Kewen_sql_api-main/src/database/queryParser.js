@@ -104,12 +104,18 @@ export function validateParams(apiParams, requestParams) {
   const paramDefinitions = typeof apiParams === 'string' ? JSON.parse(apiParams) : apiParams;
 
   for (const paramDef of paramDefinitions) {
-    const { name, type, note } = paramDef;
+    const { name, type, note, required } = paramDef;
     const value = requestParams[name];
 
-    // 检查必填参数
-    if (value === undefined || value === null || value === '') {
+    // 检查必填参数（required 不为 false 时为必填）
+    const isRequired = required !== false;
+    if (isRequired && (value === undefined || value === null || value === '')) {
       errors.push(`缺少必填参数: ${name}${note ? ` (${note})` : ''}`);
+      continue;
+    }
+
+    // 非必填参数如果没有值，跳过类型验证
+    if (value === undefined || value === null || value === '') {
       continue;
     }
 
